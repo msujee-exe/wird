@@ -3,6 +3,7 @@ import * as stats from './stats.js';
 import { lastNDays, formatShort, dayKey } from './dates.js';
 import { esc, fmt } from './html.js';
 import { icons } from './icons.js';
+import { hasQadha, summary as qadhaSummary } from './qadha.js';
 
 let range = 30;
 export const setRange = (days) => { range = days; };
@@ -64,9 +65,27 @@ function taskBlock(task) {
     </section>`;
 }
 
+function qadhaBlock() {
+  if (!hasQadha()) return '';
+  const q = qadhaSummary();
+  return `
+    <section class="panel">
+      <header class="panel-head"><h3>Qadha salah</h3><span class="pill goal">${q.total ? Math.round((q.done / q.total) * 100) : 0}%</span></header>
+      <div class="meter"><span style="width:${q.total ? (q.done / q.total) * 100 : 0}%"></span></div>
+      <div class="tiles">
+        ${tile('Left to pray', fmt(q.remaining))}
+        ${tile('Prayed', fmt(q.done), `of ${fmt(q.total)}`)}
+        ${tile('This week', fmt(q.last7))}
+        ${tile('Last 30 days', fmt(q.last30))}
+        ${tile('Daily pace', q.last30 ? (q.last30 / 30).toFixed(1) : '0', 'last 30 days')}
+        ${tile('On pace to finish', q.finish ? formatShort(dayKey(q.finish)) : '—', '', true)}
+      </div>
+    </section>`;
+}
+
 export function renderInsights() {
   const tasks = getTasks();
-  if (!tasks.length) {
+  if (!tasks.length && !hasQadha()) {
     return `<div class="empty"><div class="empty-star"></div><h2>No insights yet</h2>
       <p>Add a task and start logging. Your streaks, totals and charts will appear here.</p></div>`;
   }
@@ -85,6 +104,7 @@ export function renderInsights() {
     <div class="segmented range" role="tablist">
       ${[7, 30, 90].map((d) => `<button data-action="range" data-days="${d}" class="${d === range ? 'on' : ''}">${d} days</button>`).join('')}
     </div>
+    ${qadhaBlock()}
     ${tasks.map(taskBlock).join('')}
     <p class="hint">${icons.download} Back up regularly from Settings so your history is safe.</p>`;
 }

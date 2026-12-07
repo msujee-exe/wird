@@ -1,5 +1,21 @@
 # Changelog
 
+## [1.1.0] - 07/12/2026
+
+### Added
+- **Qadha tab** to track missed salahs: add one day at a time (day / month / year with the salahs missed) or paste a whole list.
+- Tick each salah off as you pray it; Esha has a second box for witr.
+- Remaining count by salah, prayed this week, and a projected finish date; days are grouped by year and listed oldest first.
+- Per-day sheet to mark a whole day prayed, remove a single salah or remove the day.
+- Qadha progress on the Insights tab and a qadha CSV export.
+- Settings: **Clear qadha list** and **Delete everything**.
+
+### Changed
+- New brown, gold and cream colour scheme.
+- Flat list layout replaces the floating cards; compact − / count / + stepper on each task.
+- The add (+) button moved into the header.
+- Updates now show on the next open (network-first offline cache).
+
 ## [1.0.0] - 07/12/2026
 
 ### Added

@@ -5,14 +5,16 @@ import * as stats from './stats.js';
 import { lastNDays, formatDayMonth, formatShort, dayKey } from './dates.js';
 import { icons } from './icons.js';
 import { esc, fmt } from './html.js';
+import { exportQadhaCSV, clearQadha, hasQadha } from './qadha.js';
 
 const dialog = document.getElementById('sheet');
 const body = dialog.querySelector('.sheet-body');
 let handlers = {};
 let toast = () => {};
+export const showToast = (...args) => toast(...args);
 
-export function initSheets(showToast) {
-  toast = showToast;
+export function initSheets(onToast) {
+  toast = onToast;
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog) return close(); // tap on the backdrop
     const el = e.target.closest('[data-action]');
@@ -26,7 +28,7 @@ export function initSheets(showToast) {
   });
 }
 
-function open(title, html, actions = {}) {
+export function open(title, html, actions = {}) {
   handlers = actions;
   body.innerHTML = `
     <div class="sheet-grip"></div>
@@ -162,7 +164,7 @@ function editDaySheet(task, key) {
   });
 }
 
-function confirmSheet(title, message, label, onConfirm) {
+export function confirmSheet(title, message, label, onConfirm) {
   open(title, `
     <p class="sheet-sub">${message}</p>
     <div class="action-grid">
@@ -197,15 +199,27 @@ export function settingsSheet() {
     <div class="action-grid">
       <button class="btn" data-action="backup">${icons.download} Back up</button>
       <button class="btn" data-action="restore">${icons.upload} Restore</button>
-      <button class="btn block" data-action="csv">${icons.download} Export spreadsheet (CSV)</button>
+      <button class="btn block" data-action="csv">${icons.download} Export goals history (CSV)</button>
+      ${hasQadha() ? `<button class="btn block" data-action="qcsv">${icons.download} Export qadha list (CSV)</button>` : ''}
     </div>
     <input type="file" id="restore-file" accept="application/json,.json" hidden>
     <h3 class="sheet-section">Install on your phone</h3>
     <p class="sheet-sub"><strong>iPhone:</strong> open this page in Safari, tap Share, then <em>Add to Home Screen</em>.<br>
     <strong>Android:</strong> in Chrome, tap ⋮ then <em>Add to Home screen</em> / <em>Install app</em>.</p>
-    <p class="about"><span lang="ar">وِرد</span> Wird v1.0.0</p>`, {
+    <h3 class="sheet-section">Clear data</h3>
+    <div class="action-grid">
+      ${hasQadha() ? `<button class="btn danger block" data-action="clearQadha">${icons.delete} Clear qadha list</button>` : ''}
+      <button class="btn danger block" data-action="clearAll">${icons.delete} Delete everything</button>
+    </div>
+    <p class="sheet-sub small">To delete a single task, tap its name on the Today tab and choose <em>Delete task</em>.</p>
+    <p class="about"><span lang="ar">وِرد</span> Wird v1.1.0</p>`, {
     backup: () => shareOrDownload(`wird-backup-${stamp}.json`, store.exportJSON(), 'application/json'),
     csv: () => shareOrDownload(`wird-history-${stamp}.csv`, store.exportCSV(), 'text/csv'),
+    qcsv: () => shareOrDownload(`wird-qadha-${stamp}.csv`, exportQadhaCSV(), 'text/csv'),
+    clearQadha: () => confirmSheet('Clear the qadha list?', 'Every qadha salah, prayed or not, will be removed. Save a backup first if you might want it back.',
+      'Clear list', () => { clearQadha(); toast('Qadha list cleared'); }),
+    clearAll: () => confirmSheet('Delete everything?', 'All tasks, their history and the qadha list will be removed from this phone. This can\'t be undone.',
+      'Delete everything', () => { store.clearAll(); toast('All data deleted'); }),
     restore: () => body.querySelector('#restore-file').click(),
   });
   body.querySelector('#restore-file').addEventListener('change', async (e) => {

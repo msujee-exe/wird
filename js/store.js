@@ -10,9 +10,9 @@ let state = load();
 function load() {
   try {
     const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (parsed && Array.isArray(parsed.tasks)) return parsed;
+    if (parsed && Array.isArray(parsed.tasks)) return { qadha: [], ...parsed };
   } catch { /* fall through to a fresh state */ }
-  return { version: 1, tasks: [] };
+  return { version: 1, tasks: [], qadha: [] };
 }
 
 function save() {
@@ -21,10 +21,18 @@ function save() {
 }
 
 export const subscribe = (fn) => listeners.add(fn);
+export const getState = () => state;
+/** Saves after another module (e.g. qadha.js) has changed the state in place. */
+export const commit = () => save();
+
+export function clearAll() {
+  state = { version: 1, tasks: [], qadha: [] };
+  save();
+}
 export const getTasks = () => state.tasks;
 export const getTask = (id) => state.tasks.find((t) => t.id === id);
 
-const newId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
+export const newId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 const cleanGoal = (goal) => Math.max(1, Math.floor(Number(goal) || 1));
 
 export function addTask({ title, type, goal }) {
@@ -142,6 +150,22 @@ export function exportCSV() {
   return rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
 }
 
+const isKey = (k) => typeof k === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(k);
+
+function cleanQadha(list) {
+  if (!Array.isArray(list)) return [];
+  return list
+    .filter((q) => q && isKey(q.date) && 'FZAME'.includes(q.prayer) && q.prayer.length === 1)
+    .map((q) => ({
+      id: typeof q.id === 'string' ? q.id : newId(),
+      date: q.date,
+      prayer: q.prayer,
+      done: Boolean(q.done),
+      doneOn: isKey(q.doneOn) ? q.doneOn : null,
+      ...(q.prayer === 'E' ? { witr: Boolean(q.witr), witrOn: isKey(q.witrOn) ? q.witrOn : null } : {}),
+    }));
+}
+
 /** Replaces all data with a backup. Throws if the file isn't a Wird backup. */
 export function importJSON(text) {
   const data = JSON.parse(text);
@@ -159,7 +183,7 @@ export function importJSON(text) {
       createdAt: /^\d{4}-\d{2}-\d{2}$/.test(t.createdAt) ? t.createdAt : dayKey(),
       completedAt: t.completedAt || null,
     }));
-  state = { version: 1, tasks };
+  state = { version: 1, tasks, qadha: cleanQadha(data.qadha) };
   state.tasks.forEach(syncCompletion);
   save();
   return tasks.length;

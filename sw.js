@@ -1,5 +1,7 @@
-// Offline support: serve cached files, refresh them in the background.
-const CACHE = 'wird-v1';
+// Offline support. Network first, so an update shows on the next open;
+// falls back to the cached copy when there's no connection.
+// Bump CACHE whenever files change.
+const CACHE = 'wird-v3';
 const ASSETS = [
   './',
   './index.html',
@@ -14,10 +16,13 @@ const ASSETS = [
   './js/dates.js',
   './js/html.js',
   './js/icons.js',
+  './js/qadha.js',
+  './js/sheets-qadha.js',
   './js/sheets.js',
   './js/stats.js',
   './js/store.js',
   './js/view-insights.js',
+  './js/view-qadha.js',
   './js/view-today.js',
   './fonts/plex-arabic-400-arabic.woff2',
   './fonts/plex-arabic-400-latin-ext.woff2',
@@ -46,17 +51,17 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
+  const { request } = event;
+  if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
   event.respondWith(
-    caches.open(CACHE).then(async (cache) => {
-      const cached = await cache.match(event.request, { ignoreSearch: true });
-      const network = fetch(event.request)
-        .then((res) => {
-          if (res.ok && new URL(event.request.url).origin === location.origin) cache.put(event.request, res.clone());
-          return res;
-        })
-        .catch(() => cached);
-      return cached || network;
-    })
+    fetch(request)
+      .then((res) => {
+        if (res.ok) {
+          const copy = res.clone();
+          caches.open(CACHE).then((c) => c.put(request, copy));
+        }
+        return res;
+      })
+      .catch(() => caches.match(request, { ignoreSearch: true }))
   );
 });

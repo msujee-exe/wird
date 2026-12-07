@@ -1,6 +1,6 @@
 # Wird · وِرد
 
-A simple tracker for daily dhikr, recitations and other acts of worship.
+A simple tracker for daily dhikr, recitations, qadha salah and other acts of worship.
 
 **Open it:** https://msujee-exe.github.io/wird/
 
@@ -9,6 +9,7 @@ A simple tracker for daily dhikr, recitations and other acts of worship.
 - **Daily targets** (e.g. 100 durood a day) reset every day and build streaks.
 - **Overall goals** (e.g. 40 Surah Yaseen) keep adding up until you reach them.
 - Tap **+** / **−**, or tap the ring to log several at once.
+- **Qadha** lists missed salahs by date so you can tick each one off (Esha includes witr). Add days one at a time or paste a list.
 - **Insights** shows streaks, totals, averages, charts and a projected finish date.
 - Works offline and installs to your home screen.
 
