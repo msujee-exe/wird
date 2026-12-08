@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0] - 08/12/2026
+
+### Added
+- **Dark mode.** Settings → Appearance: System (follows the phone), Light or Dark. The choice is applied before the page draws, so there's no light flash on open.
+
+### Changed
+- Colours are now set through role tokens (surface, fill, tint, bar and so on) so both themes share one stylesheet.
+
 ## [1.1.0] - 07/12/2026
 
 ### Added

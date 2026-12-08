@@ -6,6 +6,7 @@ import { lastNDays, formatDayMonth, formatShort, dayKey } from './dates.js';
 import { icons } from './icons.js';
 import { esc, fmt } from './html.js';
 import { exportQadhaCSV, clearQadha, hasQadha } from './qadha.js';
+import { getThemePref, setThemePref } from './theme.js';
 
 const dialog = document.getElementById('sheet');
 const body = dialog.querySelector('.sheet-body');
@@ -193,7 +194,14 @@ async function shareOrDownload(filename, text, type) {
 
 export function settingsSheet() {
   const stamp = formatShort(dayKey()).replace(/\//g, '-');
+  const pref = getThemePref();
+  const themeBtn = (value, label) =>
+    `<button type="button" class="${pref === value ? 'on' : ''}" data-action="theme" data-theme="${value}" aria-pressed="${pref === value}">${label}</button>`;
   open('Settings', `
+    <h3 class="sheet-section">Appearance</h3>
+    <div class="segmented" role="group" aria-label="Appearance">
+      ${themeBtn('system', 'System')}${themeBtn('light', 'Light')}${themeBtn('dark', 'Dark')}
+    </div>
     <h3 class="sheet-section">Backup</h3>
     <p class="sheet-sub">Your data is stored privately on this phone only. Save a backup now and then (e.g. to Files, iCloud Drive or Google Drive) so you can restore it on a new phone.</p>
     <div class="action-grid">
@@ -212,7 +220,14 @@ export function settingsSheet() {
       <button class="btn danger block" data-action="clearAll">${icons.delete} Delete everything</button>
     </div>
     <p class="sheet-sub small">To delete a single task, tap its name on the Today tab and choose <em>Delete task</em>.</p>
-    <p class="about"><span lang="ar">وِرد</span> Wird v1.1.0</p>`, {
+    <p class="about"><span lang="ar">وِرد</span> Wird v1.2.0</p>`, {
+    theme: (el) => {
+      setThemePref(el.dataset.theme);
+      body.querySelectorAll('[data-action="theme"]').forEach((b) => {
+        b.classList.toggle('on', b === el);
+        b.setAttribute('aria-pressed', String(b === el));
+      });
+    },
     backup: () => shareOrDownload(`wird-backup-${stamp}.json`, store.exportJSON(), 'application/json'),
     csv: () => shareOrDownload(`wird-history-${stamp}.csv`, store.exportCSV(), 'text/csv'),
     qcsv: () => shareOrDownload(`wird-qadha-${stamp}.csv`, exportQadhaCSV(), 'text/csv'),

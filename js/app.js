@@ -6,6 +6,7 @@ import { renderInsights, setRange } from './view-insights.js';
 import { renderQadha, setQadhaFilter, resetQadhaView, keepDay } from './view-qadha.js';
 import { initSheets, taskForm, amountSheet, detailSheet, settingsSheet } from './sheets.js';
 import { addQadhaSheet, qadhaDaySheet } from './sheets-qadha.js';
+import { initTheme } from './theme.js';
 
 const main = document.getElementById('main');
 const hero = document.getElementById('hero-content');
@@ -104,5 +105,6 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
 const header = document.querySelector('.top');
 new ResizeObserver(() => document.documentElement.style.setProperty('--top-h', `${header.offsetHeight}px`)).observe(header);
 
+initTheme();
 initSheets(toast);
 render();
