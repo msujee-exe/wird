@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.3.0] - 08/12/2026
+
+### Changed
+- Tapping a task's count now turns it into a number box right in the row: type how many to add and tap away (or Done / Enter). The +10 / +33 / +100 popup is gone.
+
 ## [1.2.0] - 08/12/2026
 
 ### Added

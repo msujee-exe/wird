@@ -1,7 +1,7 @@
 // Offline support. Network first, so an update shows on the next open;
 // falls back to the cached copy when there's no connection.
 // Bump CACHE whenever files change.
-const CACHE = 'wird-v4';
+const CACHE = 'wird-v5';
 const ASSETS = [
   './',
   './index.html',

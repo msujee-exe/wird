@@ -24,7 +24,7 @@ function row(task) {
       </button>
       <div class="stepper">
         <button class="step" data-action="dec" aria-label="Remove one" ${count ? '' : 'disabled'}>${icons.minus}</button>
-        <button class="step-count" data-action="amount" aria-label="Log an amount">${fmt(count)}</button>
+        <button class="step-count" data-action="amount" aria-label="Type an amount to add">${fmt(count)}</button>
         <button class="step plus" data-action="inc" aria-label="Add one">${icons.plus}</button>
       </div>
       <span class="task-bar"><span style="width:${pct}%"></span></span>

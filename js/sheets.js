@@ -1,4 +1,4 @@
-// Bottom-sheet dialogs: add/edit task, log an amount, task history, settings.
+// Bottom-sheet dialogs: add/edit task, task history, settings.
 
 import * as store from './store.js';
 import * as stats from './stats.js';
@@ -90,26 +90,6 @@ export function taskForm(task) {
 }
 
 /* ---------- Log an amount ---------- */
-
-export function amountSheet(task, onCelebrate) {
-  const chips = [10, 33, 100, 1000].filter((n) => n <= Math.max(task.goal, 100));
-  open(esc(task.title), `
-    <p class="sheet-sub">Log several at once, e.g. after a full tasbih.</p>
-    <div class="chips">${chips.map((n) => `<button class="chip" data-action="quick" data-n="${n}">+${fmt(n)}</button>`).join('')}</div>
-    <form class="form inline" autocomplete="off">
-      <input name="amount" type="number" inputmode="numeric" min="1" step="1" placeholder="Other amount" required>
-      <button class="btn primary" type="submit">Add</button>
-    </form>`, {
-    quick: (el) => log(Number(el.dataset.n)),
-    submit: (data) => log(Math.floor(Number(data.get('amount')))),
-  });
-  function log(n) {
-    if (!(n > 0)) return;
-    const reached = store.adjust(task.id, n);
-    close();
-    reached ? onCelebrate(task) : toast(`+${fmt(n)} logged`);
-  }
-}
 
 /* ---------- Task detail & history ---------- */
 
@@ -220,7 +200,7 @@ export function settingsSheet() {
       <button class="btn danger block" data-action="clearAll">${icons.delete} Delete everything</button>
     </div>
     <p class="sheet-sub small">To delete a single task, tap its name on the Today tab and choose <em>Delete task</em>.</p>
-    <p class="about"><span lang="ar">وِرد</span> Wird v1.2.0</p>`, {
+    <p class="about"><span lang="ar">وِرد</span> Wird v1.3.0</p>`, {
     theme: (el) => {
       setThemePref(el.dataset.theme);
       body.querySelectorAll('[data-action="theme"]').forEach((b) => {

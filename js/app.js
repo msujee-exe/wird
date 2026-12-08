@@ -1,10 +1,11 @@
 import * as store from './store.js';
 import { toggle as toggleQadha } from './qadha.js';
 import { dayKey } from './dates.js';
+import { fmt } from './html.js';
 import { renderHero, renderToday } from './view-today.js';
 import { renderInsights, setRange } from './view-insights.js';
 import { renderQadha, setQadhaFilter, resetQadhaView, keepDay } from './view-qadha.js';
-import { initSheets, taskForm, amountSheet, detailSheet, settingsSheet } from './sheets.js';
+import { initSheets, taskForm, detailSheet, settingsSheet } from './sheets.js';
 import { addQadhaSheet, qadhaDaySheet } from './sheets-qadha.js';
 import { initTheme } from './theme.js';
 
@@ -42,6 +43,28 @@ function celebrate(task) {
   toast(task.type === 'daily' ? `MashaAllah! ${task.title}: today's target reached` : `MashaAllah! ${task.title}: goal complete`, true);
 }
 
+// Tapping the count swaps it for a number box; whatever is typed is added to today's count.
+// Saved on blur (tap away / Done) or Enter; Escape or an empty box cancels.
+function editCount(button, task) {
+  const input = Object.assign(document.createElement('input'), {
+    type: 'number', inputMode: 'numeric', min: '1', step: '1', placeholder: '+', className: 'step-input',
+  });
+  input.setAttribute('aria-label', `Add an amount to ${task.title}`);
+  button.replaceWith(input);
+  input.focus(); // inside the tap, so the phone keyboard opens
+  let cancelled = false;
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') input.blur();
+    if (e.key === 'Escape') { cancelled = true; input.blur(); }
+  });
+  input.addEventListener('blur', () => {
+    const n = Math.floor(Number(input.value));
+    if (cancelled || !(n > 0)) return render();
+    if (store.adjust(task.id, n)) celebrate(task);
+    else toast(`+${fmt(n)} logged`);
+  }, { once: true });
+}
+
 main.addEventListener('click', (e) => {
   const el = e.target.closest('[data-action]');
   if (!el) return;
@@ -56,7 +79,7 @@ main.addEventListener('click', (e) => {
       navigator.vibrate?.(8);
       store.adjust(id, -1);
       break;
-    case 'amount': amountSheet(task, celebrate); break;
+    case 'amount': editCount(el, task); break;
     case 'detail': detailSheet(task); break;
     case 'new': taskForm(); break;
     case 'range': setRange(Number(el.dataset.days)); render(); break;
